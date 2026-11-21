@@ -3,7 +3,8 @@
   "name": "Shopify",
   "website": "https://www.shopify.com",
   "verification_domains": [
-    "allbirds.com"
+    "allbirds.com",
+    "shopify.com"
   ],
   "cdn": {
     "headers": {
@@ -22,8 +23,5 @@
       "shopifycdn.com"
     ],
     "category": "cms"
-  },
-  "verification_domains": [
-    "shopify.com"
-  ]
+  }
 }
