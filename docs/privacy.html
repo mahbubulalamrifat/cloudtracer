@@ -57,17 +57,48 @@
       <div class="container">
         <a href="/" class="wordmark" aria-label="CloudTracer home">
           <span class="wordmark-prompt">$</span>
-          <span class="wordmark-name">cloudtracer</span>
+          <span class="wordmark-name">cloud<span class="accent">tracer</span></span>
         </a>
-        <nav>
-          <a href="/#features">Features</a>
-          <a href="/#usage">Usage</a>
-          <a
-            href="https://github.com/timothyjordan/cloudtracer"
-            rel="noopener"
-            target="_blank"
-            >GitHub</a
-          >
+        <nav aria-label="Primary">
+          <div class="nav-links">
+            <a class="nav-link" href="/compare.html">Compare tools</a>
+            <a class="nav-link" href="/#features">Features</a>
+            <a class="nav-link" href="/#usage">Usage</a>
+          </div>
+          <div class="nav-actions">
+            <a
+              class="nav-badge-btn nav-badge-cws"
+              href="https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk"
+              rel="noopener"
+              target="_blank"
+              aria-label="Available in the Chrome Web Store"
+            >
+              <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="22" fill="#fff" />
+                <path fill="#EA4335" d="M24 2A22 22 0 0 1 43.05 13H24a11 11 0 0 0-9.53 5.5L5.1 12.6A22 22 0 0 1 24 2Z" />
+                <path fill="#34A853" d="M5.1 12.6 14.47 18.5A11 11 0 0 0 24 35l-4.7 10.5A22 22 0 0 1 5.1 12.6Z" />
+                <path fill="#FBBC05" d="M43.05 13A22 22 0 0 1 19.3 45.5L24 35a11 11 0 0 0 9.53-16.5L43.05 13Z" />
+                <circle cx="24" cy="24" r="10.5" fill="#fff" />
+                <circle cx="24" cy="24" r="8.2" fill="#4285F4" />
+              </svg>
+              <span class="nav-badge-text">
+                <span class="nav-badge-sub">Available in the</span>
+                <span class="nav-badge-main">Chrome Web Store</span>
+              </span>
+            </a>
+            <a
+              class="nav-badge-btn"
+              href="https://github.com/timothyjordan/cloudtracer"
+              rel="noopener"
+              target="_blank"
+              aria-label="CloudTracer on GitHub"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+              </svg>
+              <span>GitHub</span>
+            </a>
+          </div>
         </nav>
       </div>
     </header>
@@ -76,13 +107,16 @@
       <section class="prose">
         <div class="container">
           <h1>CloudTracer Privacy Policy</h1>
-          <p class="muted">Last updated: 7 November 2026</p>
+          <p class="muted">Last updated: 3 December 2026</p>
 
           <p class="lede">
-            <strong>The sites you scan and the results you get are not
-            collected or tracked.</strong> Not the domain, not the tab you are
-            on, not the report. That is the line worth reading this page for,
-            and the rest of this document explains how it holds.
+            <strong>The sites you scan and the results you get are not tracked
+            in analytics or stored in a user history.</strong> On the CLI,
+            Chrome extension, and agent skill, scans run entirely on your own
+            machine. On the public web scanner (<code>cloudtracer.dev</code>
+            homepage and <code>/scan</code>), scans run on a CloudTracer
+            Cloudflare Worker and successful results are cached by domain for up
+            to 5 minutes.
           </p>
 
           <p>
@@ -92,11 +126,42 @@
           </p>
 
           <h2>How scanning works</h2>
+          <h3>CLI, Chrome extension, and agent skill</h3>
           <p>
-            Every CloudTracer scan runs on your own machine. There is no
-            CloudTracer server in the path, no account, and nothing to log in
-            to. The CLI and the Chrome extension both read public infrastructure
-            records directly from the sources that publish them:
+            Every scan from the CLI, Chrome extension, or agent skill runs on
+            your own machine. There is no CloudTracer server in the path, no
+            account, and nothing to log in to. Results are not written to disk,
+            closing the extension popup discards them, and no history of what
+            you have scanned is kept anywhere.
+          </p>
+
+          <h3>Public web scanner (<code>cloudtracer.dev</code> and <code>/scan</code>)</h3>
+          <p>
+            Scans started from the <code>cloudtracer.dev</code> homepage or
+            <code>/scan</code> run on a CloudTracer-operated Cloudflare Worker
+            at <code>/api/scan</code>, not on your own machine. Because your
+            browser sends the target hostname in the
+            <code>/api/scan?domain=&lt;domain&gt;</code> request, the scanned
+            domain reaches that Worker and Cloudflare's edge infrastructure.
+          </p>
+          <ul>
+            <li>
+              Successful scan responses are cached by domain in Cloudflare's
+              edge cache for up to 5 minutes (300 seconds) so repeated lookups
+              of the same domain do not repeat upstream queries. They are not
+              otherwise stored in a database or user history.
+            </li>
+            <li>
+              To prevent abuse, the Worker enforces a per-IP rate limit using a
+              short-lived (60-second) window.
+            </li>
+          </ul>
+
+          <h3>Public infrastructure sources queried</h3>
+          <p>
+            Whether a scan runs locally (CLI, Chrome extension, agent skill) or
+            on the web scanner Worker, CloudTracer reads public infrastructure
+            records from the sources that publish them:
           </p>
           <ul>
             <li><strong>Cloudflare DNS over HTTPS</strong> for DNS records</li>
@@ -106,24 +171,24 @@
             </li>
             <li>
               <strong>Certificate Transparency logs</strong> via crt.sh, in the
-              extension, for TLS certificate details. The CLI reads the live
-              certificate directly instead.
+              extension and web scanner, for TLS certificate details. The CLI
+              reads the live certificate directly instead.
             </li>
             <li>
               <strong>The scanned site itself</strong>, for response headers and
               page HTML, to identify its CDN and any third-party scripts
             </li>
+            <li>
+              <strong>Cloudflare Workers and edge network</strong> (web scanner
+              only), which execute <code>/api/scan</code> and cache successful
+              results for up to 5 minutes
+            </li>
           </ul>
           <p>
-            Those services necessarily see the domain you are looking up, in the
-            same way they would for any DNS query or web request your browser
-            already makes. They do not learn who you are from CloudTracer, and
-            CloudTracer tells them nothing else. Each operates under its own
-            privacy policy.
-          </p>
-          <p>
-            Results are not written to disk. Closing the extension popup
-            discards them. No history of what you have scanned is kept anywhere.
+            Those services necessarily see the domain being looked up, in the
+            same way they would for any DNS query or web request. They do not
+            learn who you are from CloudTracer, and CloudTracer tells them
+            nothing else. Each operates under its own privacy policy.
           </p>
 
           <h2>Analytics</h2>
