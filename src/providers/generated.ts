@@ -86,6 +86,13 @@ export const DNS_PROVIDERS: readonly DnsProviderEntry[] = [
     ]
   },
   {
+    "id": "bunnycdn",
+    "name": "BunnyCDN",
+    "patterns": [
+      "*.bunny.net"
+    ]
+  },
+  {
     "id": "namecheap",
     "name": "Namecheap",
     "patterns": [
@@ -149,7 +156,12 @@ export const DNS_PROVIDERS: readonly DnsProviderEntry[] = [
     "id": "hetzner",
     "name": "Hetzner",
     "patterns": [
-      "*.hetzner.com"
+      "*.hetzner.com",
+      "*.hetzner.de",
+      "*.your-server.de",
+      "*.first-ns.de",
+      "*.second-ns.de",
+      "*.second-ns.com"
     ]
   },
   {
@@ -163,7 +175,16 @@ export const DNS_PROVIDERS: readonly DnsProviderEntry[] = [
     "id": "ovh",
     "name": "OVH",
     "patterns": [
-      "*.ovh.net"
+      "*.ovh.net",
+      "*.ovh.ca",
+      "*.anycast.me"
+    ]
+  },
+  {
+    "id": "porkbun",
+    "name": "Porkbun",
+    "patterns": [
+      "*.ns.porkbun.com"
     ]
   }
 ];
@@ -227,7 +248,10 @@ export const CDN_PROVIDERS: readonly CdnProviderEntry[] = [
     "headers": {
       "Server": "BunnyCDN*",
       "CDN-PullZone": "*",
-      "CDN-Uid": "*"
+      "CDN-Uid": "*",
+      "CDN-RequestId": "*",
+      "CDN-ProxyVer": "*",
+      "CDN-EdgeStorageId": "*"
     },
     "cnames": [
       "*.b-cdn.net"
@@ -313,6 +337,74 @@ export const CDN_PROVIDERS: readonly CdnProviderEntry[] = [
     "cnames": [
       "*.github.io"
     ]
+  },
+  {
+    "id": "cloudflare_pages",
+    "name": "Cloudflare Pages",
+    "headers": {},
+    "cnames": [
+      "*.pages.dev"
+    ]
+  },
+  {
+    "id": "deno_deploy",
+    "name": "Deno Deploy",
+    "headers": {
+      "Server": "deploy*",
+      "X-Deno-Trace-Id": "*",
+      "X-Deno-Ray": "*",
+      "Via": "*deno-cluster.net"
+    },
+    "cnames": [
+      "*.deno.dev"
+    ]
+  },
+  {
+    "id": "squarespace",
+    "name": "Squarespace",
+    "headers": {
+      "Server": "Squarespace",
+      "X-ContextId": "*"
+    },
+    "cnames": [
+      "ext-cust.squarespace.com",
+      "ext-sq.squarespace.com"
+    ]
+  },
+  {
+    "id": "fly_io",
+    "name": "Fly.io",
+    "headers": {
+      "Server": "Fly/*",
+      "Fly-Request-Id": "*",
+      "Via": "*fly.io*"
+    },
+    "cnames": [
+      "*.fly.dev"
+    ]
+  },
+  {
+    "id": "railway",
+    "name": "Railway",
+    "headers": {
+      "Server": "railway-*",
+      "X-Railway-Edge": "*",
+      "X-Railway-Request-Id": "*"
+    },
+    "cnames": [
+      "*.up.railway.app"
+    ]
+  },
+  {
+    "id": "render",
+    "name": "Render",
+    "headers": {
+      "X-Render-Origin-Server": "*",
+      "Rndr-Id": "*"
+    },
+    "cnames": [
+      "*.onrender.com"
+    ]
   }
 ];
 
@@ -339,6 +431,13 @@ export const HOSTING_PROVIDERS: readonly HostingProviderEntry[] = [
     ]
   },
   {
+    "id": "bunnycdn",
+    "name": "BunnyCDN",
+    "asns": [
+      200325
+    ]
+  },
+  {
     "id": "azure",
     "name": "Microsoft Azure",
     "asns": [
@@ -360,10 +459,27 @@ export const HOSTING_PROVIDERS: readonly HostingProviderEntry[] = [
     ]
   },
   {
+    "id": "deno_deploy",
+    "name": "Deno Deploy",
+    "asns": [
+      15329
+    ]
+  },
+  {
+    "id": "squarespace",
+    "name": "Squarespace",
+    "asns": [
+      53831
+    ]
+  },
+  {
     "id": "hetzner",
     "name": "Hetzner",
     "asns": [
-      24940
+      24940,
+      213230,
+      212317,
+      215859
     ]
   },
   {
@@ -414,21 +530,22 @@ export const HOSTING_PROVIDERS: readonly HostingProviderEntry[] = [
     "id": "ovh",
     "name": "OVH",
     "asns": [
-      16276
+      16276,
+      35540
     ]
   },
   {
     "id": "railway",
     "name": "Railway",
     "asns": [
-      399561
+      400940
     ]
   },
   {
     "id": "render",
     "name": "Render",
     "asns": [
-      397086
+      397273
     ]
   },
   {
@@ -544,10 +661,26 @@ export const EMAIL_PROVIDERS: readonly EmailProviderEntry[] = [
     "mx_patterns": [
       "*.emailsrvr.com"
     ]
+  },
+  {
+    "id": "migadu",
+    "name": "Migadu",
+    "mx_patterns": [
+      "*.migadu.com"
+    ]
   }
 ];
 
 export const THIRDPARTY_PROVIDERS: readonly ThirdPartyProviderEntry[] = [
+  {
+    "id": "squarespace",
+    "name": "Squarespace",
+    "scripts": [
+      "static1.squarespace.com",
+      "squarespace-cdn.com"
+    ],
+    "category": "cms"
+  },
   {
     "id": "ab_tasty",
     "name": "AB Tasty",
@@ -1408,15 +1541,6 @@ export const THIRDPARTY_PROVIDERS: readonly ThirdPartyProviderEntry[] = [
     "category": "payments"
   },
   {
-    "id": "squarespace",
-    "name": "Squarespace",
-    "scripts": [
-      "static1.squarespace.com",
-      "squarespace-cdn.com"
-    ],
-    "category": "cms"
-  },
-  {
     "id": "stripe",
     "name": "Stripe",
     "scripts": [
@@ -1896,10 +2020,18 @@ export const HTML_FRAMEWORK_PROVIDERS: readonly HtmlFrameworkProviderEntry[] = [
 export const PLATFORM_PROVIDER_NAMES: readonly string[] = [
   "Vercel",
   "Netlify",
-  "GitHub Pages"
+  "GitHub Pages",
+  "Cloudflare Pages",
+  "Deno Deploy",
+  "Squarespace",
+  "Fly.io",
+  "Railway",
+  "Render"
 ];
 
 export const HOSTING_PLATFORM_PROVIDER_NAMES: readonly string[] = [
+  "Deno Deploy",
+  "Squarespace",
   "Firebase Hosting",
   "Fly.io",
   "Railway",

@@ -41,6 +41,21 @@ describe("matchDnsProvider", () => {
     expect(result!.name).toBe("Amazon Route 53");
   });
 
+  it("should detect BunnyCDN, Hetzner, and OVH DNS nameservers", () => {
+    expect(matchDnsProvider(["kiki.bunny.net", "coco.bunny.net"])?.name).toBe("BunnyCDN");
+    expect(matchDnsProvider(["helium.ns.hetzner.de"])?.name).toBe("Hetzner");
+    expect(matchDnsProvider(["ns1.your-server.de"])?.name).toBe("Hetzner");
+    expect(matchDnsProvider(["ns1.first-ns.de"])?.name).toBe("Hetzner");
+    expect(matchDnsProvider(["dns200.anycast.me"])?.name).toBe("OVH");
+    expect(matchDnsProvider(["dns10.ovh.ca"])?.name).toBe("OVH");
+  });
+
+  it("should detect Porkbun DNS nameservers", () => {
+    expect(
+      matchDnsProvider(["curitiba.ns.porkbun.com", "fortaleza.ns.porkbun.com"])?.name,
+    ).toBe("Porkbun");
+  });
+
   it("should return undefined for unknown nameservers", () => {
     const result = matchDnsProvider(["ns1.unknownprovider.xyz"]);
     expect(result).toBeUndefined();
@@ -87,6 +102,61 @@ describe("matchCdnByHeaders", () => {
     expect(result[0].evidence).toHaveLength(3);
   });
 
+  it("should detect Render by edge headers", () => {
+    const result = matchCdnByHeaders({
+      "x-render-origin-server": "Render",
+      "rndr-id": "8e57a50d-f74b-40fa",
+    });
+    expect(result).toHaveLength(1);
+    expect(result[0].name).toBe("Render");
+    expect(result[0].evidence).toHaveLength(2);
+  });
+
+  it("should detect Railway by edge headers", () => {
+    const result = matchCdnByHeaders({
+      server: "railway-hikari",
+      "x-railway-edge": "ord1",
+      "x-railway-request-id": "BEsXFHB0QDe4WEbMyCLmYg",
+    });
+    expect(result).toHaveLength(1);
+    expect(result[0].name).toBe("Railway");
+    expect(result[0].evidence).toHaveLength(3);
+  });
+
+  it("should detect Fly.io by edge headers", () => {
+    const result = matchCdnByHeaders({
+      server: "Fly/9bb2ac9a88 (2026-11-23)",
+      "fly-request-id": "01M91MRGSJX2NEABD17GS3EFNQ-ord",
+      via: "1.1 fly.io",
+    });
+    expect(result).toHaveLength(1);
+    expect(result[0].name).toBe("Fly.io");
+    expect(result[0].evidence).toHaveLength(3);
+  });
+
+  it("should detect Squarespace and Deno Deploy by edge headers", () => {
+    const sq = matchCdnByHeaders({
+      server: "Squarespace",
+      "x-contextid": "abc123",
+    });
+    expect(sq).toHaveLength(1);
+    expect(sq[0].name).toBe("Squarespace");
+    expect(sq[0].evidence).toHaveLength(2);
+
+    const deno = matchCdnByHeaders({
+      server: "deployd",
+      "x-deno-trace-id": "deadbeef",
+      via: "HTTP/2 ord.vultr.prod.deno-cluster.net",
+    });
+    expect(deno).toHaveLength(1);
+    expect(deno[0].name).toBe("Deno Deploy");
+    expect(deno[0].evidence).toHaveLength(3);
+
+    const denoLegacy = matchCdnByHeaders({ server: "deploy/us-east4" });
+    expect(denoLegacy).toHaveLength(1);
+    expect(denoLegacy[0].name).toBe("Deno Deploy");
+  });
+
   it("should return empty for no matches", () => {
     const result = matchCdnByHeaders({ "content-type": "text/html" });
     expect(result).toHaveLength(0);
@@ -111,6 +181,19 @@ describe("matchCdnByCname", () => {
     expect(result).toHaveLength(1);
     expect(result[0].name).toBe("GitHub Pages");
   });
+
+  it("should detect Render, Railway, and Fly.io by CNAME", () => {
+    expect(matchCdnByCname(["my-app.onrender.com"])[0]?.name).toBe("Render");
+    expect(matchCdnByCname(["web-prod.up.railway.app"])[0]?.name).toBe("Railway");
+    expect(matchCdnByCname(["my-app.fly.dev"])[0]?.name).toBe("Fly.io");
+  });
+
+  it("should detect Squarespace, Cloudflare Pages, and Deno Deploy by CNAME", () => {
+    expect(matchCdnByCname(["ext-cust.squarespace.com"])[0]?.name).toBe("Squarespace");
+    expect(matchCdnByCname(["ext-sq.squarespace.com"])[0]?.name).toBe("Squarespace");
+    expect(matchCdnByCname(["my-site.pages.dev"])[0]?.name).toBe("Cloudflare Pages");
+    expect(matchCdnByCname(["my-app.deno.dev"])[0]?.name).toBe("Deno Deploy");
+  });
 });
 
 describe("matchHostingByAsn", () => {
@@ -130,6 +213,21 @@ describe("matchHostingByAsn", () => {
     const result = matchHostingByAsn(13335);
     expect(result).toBeDefined();
     expect(result!.name).toBe("Cloudflare");
+  });
+
+  it("should detect Render, Railway, Squarespace, and Deno Deploy by ASN", () => {
+    expect(matchHostingByAsn(397273)?.name).toBe("Render");
+    expect(matchHostingByAsn(400940)?.name).toBe("Railway");
+    expect(matchHostingByAsn(53831)?.name).toBe("Squarespace");
+    expect(matchHostingByAsn(15329)?.name).toBe("Deno Deploy");
+  });
+
+  it("should detect BunnyCDN, Hetzner, and OVH by expanded ASNs", () => {
+    expect(matchHostingByAsn(200325)?.name).toBe("BunnyCDN");
+    expect(matchHostingByAsn(213230)?.name).toBe("Hetzner");
+    expect(matchHostingByAsn(212317)?.name).toBe("Hetzner");
+    expect(matchHostingByAsn(215859)?.name).toBe("Hetzner");
+    expect(matchHostingByAsn(35540)?.name).toBe("OVH");
   });
 
   it("should return undefined for unknown ASN", () => {
@@ -158,6 +256,11 @@ describe("matchEmailProvider", () => {
     ]);
     expect(result).toBeDefined();
     expect(result!.name).toBe("Google Workspace");
+  });
+
+  it("should detect Migadu", () => {
+    expect(matchEmailProvider(["aspmx1.migadu.com", "aspmx2.migadu.com"])?.name).toBe("Migadu");
+    expect(matchEmailProvider(["mx.migadu.com"])?.name).toBe("Migadu");
   });
 
   it("should return undefined for unknown MX", () => {
